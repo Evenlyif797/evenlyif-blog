@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lan 的个人博客</title>
+<meta name="description" content="Lan 的个人博客：日常、技术与随笔。">
+<link rel="canonical" href="https://evenlyif.cn/">
+<meta property="og:title" content="Lan 的个人博客">
+<meta property="og:description" content="日常、技术与随笔。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#home">Lan<span>·博客</span></a>
+  <nav>
+    <a href="#home">首页</a><a href="#about">关于我</a><a href="#posts">文章</a>
+    <a href="#posts" data-nav-cat="日常">日常</a><a href="#posts" data-nav-cat="技术">技术</a><a href="#posts" data-nav-cat="随笔">随笔</a>
+  </nav>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <p class="eyebrow">你好，我是</p>
+    <h1>Lan</h1>
+    <p class="lead">你好，我是 Lan。这里记录我的日常、动手技术和随笔。</p>
+    <div class="hero-meta">
+      <span>日常</span><span>技术</span><span>随笔</span>
+    </div>
+    <div class="hero-actions"><a class="btn primary" href="#posts">看文章</a><a class="btn" href="#about">了解我</a></div>
+  </section>
+
+  <section id="about" class="card">
+    <h2>关于我</h2>
+    <p>这里以后由我自己慢慢补充。</p>
+    
+  </section>
+
+  <section id="posts" class="posts-section">
+    <div class="posts-head">
+      <h2>文章</h2>
+      <input id="search" type="search" placeholder="搜索文章…" aria-label="搜索文章">
+    </div>
+    <div class="filters" role="group" aria-label="分类">
+      <button class="chip active" data-cat="全部">全部</button>
+      <button class="chip" data-cat="日常">日常</button>
+      <button class="chip" data-cat="技术">技术</button>
+      <button class="chip" data-cat="随笔">随笔</button>
+    </div>
+    <div id="post-list" class="post-grid"></div>
+    <p id="empty" class="empty" hidden>没有找到符合条件的文章。</p>
+  </section>
+
+  <article id="reader" class="card reader" hidden>
+    <button id="back" class="btn small">← 返回文章列表</button>
+    <p id="reader-meta" class="meta"></p>
+    <h2 id="reader-title"></h2>
+    <div id="reader-body" class="reader-body"></div>
+  </article>
+</main>
+
+<footer>
+  <p>© 2026 Lan · evenlyif.cn</p>
+  <p class="muted">新增文章：编辑 <code>assets/posts.js</code>，在列表里加一条，再重新上传网站文件即可。</p>
+</footer>
+<script src="assets/posts.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
