@@ -27,6 +27,7 @@
     var body=document.getElementById('reader-body');body.innerHTML='';
     p.body.forEach(function(line){var par=document.createElement('p');line.split(/(https?:\/\/[^\s]+)/g).forEach(function(part){if(/^https?:\/\//.test(part)){var a=document.createElement('a');a.href=part;a.target='_blank';a.rel='noopener';a.textContent=part;par.appendChild(a);}else{par.appendChild(document.createTextNode(part));}});body.appendChild(par);});
     reader.hidden=false;reader.scrollIntoView({behavior:'smooth'});
+    initComments(p);
   }
   document.querySelectorAll('.chip').forEach(function(c){
     c.addEventListener('click',function(){
@@ -43,5 +44,13 @@
   });
   search.addEventListener('input',render);
   document.getElementById('back').addEventListener('click',function(){reader.hidden=true;document.getElementById('posts').scrollIntoView({behavior:'smooth'});});
+  var walineInstance=null;
+  function initComments(p){
+    var el=document.getElementById('comments');el.innerHTML='';
+    import('https://unpkg.com/@waline/client@v3/dist/waline.js').then(function(m){
+      if(walineInstance&&walineInstance.destroy)walineInstance.destroy();
+      walineInstance=m.init({el:'#comments',serverURL:'https://evenlyif-comments.vercel.app',path:'/posts/'+p.id,lang:'zh-CN',dark:'auto',meta:['nick','mail','link'],requiredMeta:['nick'],login:'disable',commentSorting:'latest',pageSize:20});
+    }).catch(function(){el.textContent='评论加载失败，刷新试试。';});
+  }
   render();
 })();
