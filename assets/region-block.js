@@ -10,7 +10,7 @@
     var r = (region || '').trim().toLowerCase();
     var code = (regionCode || '').trim().toUpperCase();
     if (code === 'SX' || code === 'CN-SX') return true;
-    return BLOCKED.indexOf(r) !== -1 || r.indexOf('山西') !== -1;
+    return r.indexOf('shanxi') === 0 || r.indexOf('山西') !== -1;
   }
 
   function showBlocked() {
