@@ -49,7 +49,7 @@
     var el=document.getElementById('comments');el.innerHTML='';
     import('./waline.js').then(function(m){
       if(walineInstance&&walineInstance.destroy)walineInstance.destroy();
-      walineInstance=m.init({el:'#comments',serverURL:'https://evenlyif-comments.vercel.app',path:'/posts/'+p.id,lang:'zh-CN',dark:'auto',meta:['nick','mail','link'],requiredMeta:['nick'],login:'disable',commentSorting:'latest',pageSize:20});
+      walineInstance=m.init({el:'#comments',serverURL:'https://comments.evenlyif.cn',path:'/posts/'+p.id,lang:'zh-CN',dark:'auto',meta:['nick','mail','link'],requiredMeta:['nick'],login:'disable',commentSorting:'latest',pageSize:20});
     }).catch(function(){el.textContent='评论加载失败，刷新试试。';});
   }
   render();
