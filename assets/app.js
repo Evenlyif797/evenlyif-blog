@@ -47,7 +47,7 @@
   var walineInstance=null;
   function initComments(p){
     var el=document.getElementById('comments');el.innerHTML='';
-    import('https://unpkg.com/@waline/client@v3/dist/waline.js').then(function(m){
+    import('./waline.js').then(function(m){
       if(walineInstance&&walineInstance.destroy)walineInstance.destroy();
       walineInstance=m.init({el:'#comments',serverURL:'https://evenlyif-comments.vercel.app',path:'/posts/'+p.id,lang:'zh-CN',dark:'auto',meta:['nick','mail','link'],requiredMeta:['nick'],login:'disable',commentSorting:'latest',pageSize:20});
     }).catch(function(){el.textContent='评论加载失败，刷新试试。';});
