@@ -25,7 +25,7 @@
     document.getElementById('reader-title').textContent=p.title;
     document.getElementById('reader-meta').textContent=p.date+' · '+p.category;
     var body=document.getElementById('reader-body');body.innerHTML='';
-    p.body.forEach(function(line){var par=document.createElement('p');par.textContent=line;body.appendChild(par);});
+    p.body.forEach(function(line){var par=document.createElement('p');line.split(/(https?:\/\/[^\s]+)/g).forEach(function(part){if(/^https?:\/\//.test(part)){var a=document.createElement('a');a.href=part;a.target='_blank';a.rel='noopener';a.textContent=part;par.appendChild(a);}else{par.appendChild(document.createTextNode(part));}});body.appendChild(par);});
     reader.hidden=false;reader.scrollIntoView({behavior:'smooth'});
   }
   document.querySelectorAll('.chip').forEach(function(c){
