@@ -131,6 +131,63 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){
   .brand .mark{animation:none}
 }
+/* 心愿星 */
+.hero,.rail{transition:opacity .3s}
+.reading-stars .hero,.reading-stars .rail{opacity:.09}
+#wishBtn svg{fill:currentColor;stroke-width:1}
+#wishDialog{
+  width:min(416px,calc(100vw - 28px));max-height:86vh;max-height:86dvh;
+  padding:0;border-radius:24px;border:1px solid #f2e0fe38;color:var(--ink);
+  background:radial-gradient(ellipse at 7% 0%,#36345b,transparent 54%),#101229;
+  box-shadow:0 30px 100px #0009;overscroll-behavior:contain;scrollbar-width:thin;
+  color-scheme:dark;user-select:text;-webkit-user-select:text
+}
+#wishDialog::backdrop{background:#020414a8;backdrop-filter:blur(7px)}
+.wish-inner{padding:22px;overflow-wrap:anywhere}
+.wish-head,.wish-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wish-head{margin-bottom:18px}
+.wish-head h2{font:500 20px 'Noto Serif SC',serif;letter-spacing:.1em;margin:0}
+.wish-head h2::before{content:'★';color:var(--gold);text-shadow:0 0 16px #ffc06eaa;margin-right:10px}
+.wish-link{background:none;border:0;color:var(--gold);cursor:pointer;font-size:13px;padding:8px 0}
+.wish-link:hover{text-decoration:underline}
+.wish-muted,#wishDialog small{font:12px/1.7 system-ui,sans-serif;color:#bfc5df}
+#wishDialog p{margin:6px 0 0;line-height:1.8;white-space:pre-wrap}
+#wishDialog input,#wishDialog textarea{
+  border:1px solid #ebefff30;border-radius:12px;background:#070a2059;color:white;
+  width:100%;display:block;font:16px/1.6 system-ui,sans-serif;padding:11px 13px;
+  margin:8px 0;resize:vertical;user-select:text;-webkit-user-select:text
+}
+#wishDialog ::placeholder{color:#a8abc4}
+#wishDialog :focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#wishDialog button:disabled{opacity:.56;cursor:wait}
+#wishSubmit{justify-content:center;width:100%;margin-top:14px;min-height:44px;font-size:14px}
+#wishError{color:#ffbebd;font-size:13px;margin-top:8px;white-space:pre-wrap}
+.wish-card{padding:13px 0;border-top:1px solid var(--line);font-size:14px}
+.wish-card small{display:block}
+button.wish-card{background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;width:100%;cursor:pointer}
+button.wish-card:hover{color:var(--gold)}
+button.wish-card p{white-space:nowrap!important;text-overflow:ellipsis;overflow:hidden}
+#wishBody{font-size:19px;color:#fff2d9;margin-bottom:12px!important;max-height:26vh;overflow:auto}
+#wishReplies{max-height:23vh;overflow:auto;scrollbar-width:thin}
+#wishReplies:empty{display:none}
+#wishSync{font-size:12px;color:#ffd597}
+#wishFoot{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+#wishFoot[hidden]{display:none}
+@media(max-width:780px){
+  .dock{width:min(446px,calc(100vw - 12px));padding:5px;gap:0;bottom:max(10px,env(safe-area-inset-bottom));border-radius:22px}
+  .dock .dbtn{flex:1 1 0;min-width:0;padding:6px 0;flex-direction:column;gap:5px;font-size:10px;letter-spacing:0;border-radius:16px}
+  .dock .dbtn svg{width:16px;height:16px;flex-basis:16px}
+  .dock .dbtn.music-on .label{font-size:0}
+  .dock .dbtn.music-on .label::after{content:'音乐';font-size:10px}
+  #scatterBtn .label{letter-spacing:-.05em}
+  .wish-inner{padding:18px}
+}
+@media(max-width:720px){
+  .hero{top:clamp(50px,8vh,84px)}
+  .hero h1{font-size:clamp(40px,min(14vw,7vh),68px)}
+  .hero-sub{margin:14px 0 0;max-width:none}
+}
+@media(max-height:530px){.hero,.rail{display:none}}
 </style>
 </head>
 <body>
@@ -159,6 +216,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
   <div class="hints">
     <b>拖动</b><span>转动视角</span>
     <b>滚轮 / 双指</b><span>拉近 · 推远</span>
+    <b>点金色星星</b><span>读心愿 · 留评论</span>
     <b>按住照片</b><span>拿起 · 松开放回</span>
     <b>点击空白</b><span>放一束烟花</span>
     <b>空格</b><span>聚成树 · 散成星河</span>
@@ -168,13 +226,17 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
 <section class="hero">
   <p class="kicker">A LITTLE LIGHT FOR THE SEASON</p>
   <h1 id="heroTitle"><span>Merry</span><span>Christmas</span></h1>
-  <p class="hero-sub" id="heroSub">把今年的照片挂成树，融在光里。</p>
-  <p class="hero-tip">拖动旋转 · 滚轮缩放 · 点一下空白处，会有一束小烟花</p>
+  <p class="hero-sub" id="heroSub">放大看心愿，点亮一颗属于你的星星。</p>
+  <p class="hero-tip">拖动旋转 · 滚轮或双指缩放 · 点金色星星看评论</p>
 </section>
 
 <nav class="dock" aria-label="圣诞树控制栏">
-  <a class="dbtn" href="index.html" title="回到博客" style="text-decoration:none">← 回博客</a>
-  <button class="dbtn primary" id="scatterBtn" title="聚成树 / 散成星河（空格）">
+  <a class="dbtn" href="index.html" title="回到博客" style="text-decoration:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>博客</a>
+  <button class="dbtn primary" id="wishBtn" aria-haspopup="dialog" title="写下心愿，挂上星星">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.2 6.6 7.3 1-5.3 5.2 1.3 7.2-6.5-3.4L5.5 22l1.3-7.2-5.3-5.2 7.3-1Z"/></svg>
+    <span class="label">许愿</span>
+  </button>
+  <button class="dbtn" id="scatterBtn" title="聚成树 / 散成星河（空格）">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 6.1 6.2 1.9-6.2 1.9L12 18.5l-1.9-6.1-6.2-1.9 6.2-1.9z"/><path d="M19 3v3M17.5 4.5h3M5 17v3M3.5 18.5h3"/></svg>
     <span class="label">散开</span>
   </button>
@@ -206,7 +268,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
     <button class="xbtn" id="closePanel" aria-label="关闭设置">×</button>
   </div>
   <label class="field"><span>主标题</span><input type="text" id="titleInput" maxlength="26" value="Merry Christmas" autocomplete="off"></label>
-  <label class="field"><span>写在树下的话</span><input type="text" id="subtitleInput" maxlength="42" value="把今年的照片挂成树，融在光里。" autocomplete="off"></label>
+  <label class="field"><span>写在树下的话</span><input type="text" id="subtitleInput" maxlength="42" value="放大看心愿，点亮一颗属于你的星星。" autocomplete="off"></label>
   <div class="range-row"><span>粒子密度</span><input type="range" id="densityRange" min="3500" max="10000" step="100" value="6200"><output id="densityOut">6200</output></div>
   <div class="range-row"><span>辉光强度</span><input type="range" id="glowRange" min="0.5" max="1.7" step="0.05" value="1"><output id="glowOut">1.00</output></div>
   <div class="range-row"><span>雪花数量</span><input type="range" id="snowRange" min="0" max="700" step="50" value="300"><output id="snowOut">300</output></div>
@@ -221,6 +283,35 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <div class="drop-veil">松开，把这张回忆挂上圣诞树</div>
 <div class="toast" id="toast" role="status"></div>
+
+<dialog id="wishDialog" aria-labelledby="wishHeading">
+  <div class="wish-inner">
+    <div class="wish-head">
+      <h2 id="wishHeading">许个心愿</h2>
+      <button class="xbtn" id="wishClose" aria-label="关闭心愿">×</button>
+    </div>
+    <div class="wish-muted" id="wishNotice"></div>
+    <div id="wishDetail" hidden>
+      <small id="wishMeta"></small>
+      <p id="wishBody"></p>
+      <div class="wish-line"><span id="replyCount"></span><button class="wish-link" id="locateWish">在树上看 ↗</button></div>
+      <div id="wishReplies"></div>
+    </div>
+    <div id="wishList" hidden></div>
+    <form id="wishForm">
+      <input id="wishName" aria-label="昵称" placeholder="昵称（选填，默认匿名）" maxlength="20" autocomplete="off">
+      <textarea id="wishText" aria-label="心愿" rows="4" required maxlength="200" placeholder="今年圣诞节，我希望…"></textarea>
+      <div class="wish-line wish-muted"><span id="wishTip"></span><span id="wishLimit"></span></div>
+      <button class="dbtn primary" id="wishSubmit">挂上星星</button>
+    </form>
+    <div id="wishError" role="alert"></div>
+    <div id="wishFoot" class="wish-line">
+      <button class="wish-link" id="wishBrowse">看看大家的心愿</button>
+      <button class="wish-link" id="wishRefresh">刷新</button>
+    </div>
+    <div id="wishSync" role="status"></div>
+  </div>
+</dialog>
 
 <script>
 (() => {
@@ -1074,6 +1165,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     drawPhotos();
+    drawWishes(zoomK);
   }
 
   /* ---------- radar ---------- */
@@ -1141,7 +1233,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
 
   /* ---------- camera & update ---------- */
   function update(dt) {
-    if (autoRotate && !orbitDrag && !draggingPhoto) targetYaw += dt * 0.12;
+    if (autoRotate && !orbitDrag && !draggingPhoto && !wishDialog.open && !overWish && time > holdUntil && (dist > 1150 || !wishes.size || targetSpread)) targetYaw += dt * 0.12;
     yaw += (targetYaw - yaw) * (1 - Math.exp(-dt * 5.5));
     pitch += (targetPitch - pitch) * (1 - Math.exp(-dt * 6));
     dist += (targetDist - dist) * (1 - Math.exp(-dt * 5.2));
@@ -1232,7 +1324,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
   const titleInput = $('#titleInput');
   const subtitleInput = $('#subtitleInput');
   titleInput.addEventListener('input', () => renderTitle(titleInput.value));
-  subtitleInput.addEventListener('input', () => { $('#heroSub').textContent = subtitleInput.value || '把今年的照片挂成树，融在光里。'; });
+  subtitleInput.addEventListener('input', () => { $('#heroSub').textContent = subtitleInput.value || '放大看心愿，点亮一颗属于你的星星。'; });
 
   const densityRange = $('#densityRange');
   densityRange.addEventListener('input', () => { $('#densityOut').textContent = densityRange.value; });
@@ -1356,7 +1448,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
       g.fillText(title, Math.max(28, W * 0.048), H - 74);
       g.font = `400 12px "Noto Serif SC","Microsoft YaHei",serif`;
       g.fillStyle = 'rgba(232,240,255,.68)';
-      g.fillText(subtitleInput.value || '把今年的照片挂成树，融在光里。', Math.max(30, W * 0.05), H - 46);
+      g.fillText(subtitleInput.value || '放大看心愿，点亮一颗属于你的星星。', Math.max(30, W * 0.05), H - 46);
       g.restore();
       const a = document.createElement('a');
       a.download = `MerryChristmas-${new Date().toISOString().slice(0, 10)}.png`;
@@ -1487,6 +1579,375 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
   }
   soundBtn.addEventListener('click', toggleMusic);
 
+  /* 心愿是 Waline 的顶层留言，回复通过 pid / rid 归到同一颗星。 */
+  const wishDialog = $('#wishDialog'), wishText = $('#wishText'), wishName = $('#wishName');
+  const wishAPI = 'https://comments.evenlyif.cn/api/comment';
+  const wishPath = '/christmas.html';
+  const previewOnly = !['http:', 'https:'].includes(location.protocol);
+  let previewRows = [], temporary = false;
+  const previewKey = 'evenlyif.christmas.preview.1';
+  const wishes = new Map(), drafts = new Map();
+  let selected = null, browsing = false, sending = false, loading = false;
+  let overWish = false, holdUntil = 0, highlighted = null, wishHits = [], labelHits = [];
+  let revision = 0, loadError = '', listSize = 30;
+
+  async function requestWishes(page, post) {
+    if (previewOnly) {
+      // 有些手机的文件预览器禁止使用 localStorage。
+      if (!temporary) {
+        try { previewRows = JSON.parse(localStorage.getItem(previewKey) || '[]'); }
+        catch { temporary = true; }
+      }
+      const rows = previewRows;
+      if (!post) return { data: rows, totalPages: 1 };
+      const row = { ...post, objectId: Date.now() + '-' + Math.random().toString(36).slice(2), time: Date.now(), orig: post.comment, children: [] };
+      if (post.rid) rows.find(r => r.objectId === post.rid).children.push(row);
+      else rows.unshift(row);
+      try { localStorage.setItem(previewKey, JSON.stringify(rows)); }
+      catch { temporary = true; }
+      return row;
+    }
+    const params = new URLSearchParams({ lang: 'zh-CN' });
+    if (!post) {
+      params.set('path', wishPath);
+      params.set('pageSize', 100);
+      params.set('page', page);
+      params.set('sortBy', 'insertedAt_desc');
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const opts = post ? {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(post)
+      } : { cache: 'no-store' };
+      const response = await fetch(wishAPI + '?' + params, { ...opts, signal: ctrl.signal });
+      const body = await response.json();
+      if (!response.ok || body.errno !== 0 || !body.data) {
+        const error = new Error('Waline');
+        error.reason = String(body.errmsg || '评论服务暂时不可用，请稍后再试。').slice(0, 180);
+        throw error;
+      }
+      return body.data;
+    } finally { clearTimeout(timer); }
+  }
+
+  function plainText(row) {
+    if (typeof row.orig === 'string' && row.orig.trim()) return row.orig.trim();
+    // 老版本接口只返回渲染过的 HTML。仅取惰性模板的文字，永不插入返回的节点。
+    const t = document.createElement('template');
+    t.innerHTML = String(row.comment || '').replace(/<br\s*\/?>|<\/p>/gi, '\n');
+    return t.content.textContent.trim();
+  }
+  const datePrinter = new Intl.DateTimeFormat('zh-CN', {
+    timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  });
+  function describe(row) {
+    const stampValue = row.time ?? row.insertedAt ?? row.createdAt;
+    const date = new Date(/^\d{10}$/.test(stampValue) ? Number(stampValue) * 1000 :
+      /^\d{13}$/.test(stampValue) ? Number(stampValue) : stampValue);
+    const stamp = isNaN(date) ? '时间未知' : datePrinter.format(date) + ' 北京时间';
+    return (row.nick || '匿名') + ' · ' + stamp;
+  }
+  function visibleRow(r) {
+    return r && r.objectId != null && r.status !== 'spam' && r.status !== 'waiting';
+  }
+  function makeWish(row) {
+    const id = String(row.objectId);
+    // 根据服务端 ID 固定树枝位置，翻页和新增留言都不会让旧星星移动。
+    let seed = 7;
+    for (const c of id) seed = Math.imul(seed, 31) + c.charCodeAt(0);
+    const rand = mulberry32(seed), a = rand() * TAU, t = .23 + rand() * .49;
+    const r = R_TREE * t + 20, body = plainText(row);
+    const chars = Array.from(body.replace(/\s+/g,' '));
+    return { id, row, body, a, x: r * Math.cos(a), y: TOP_Y - t * H_TREE, z: r * Math.sin(a),
+      excerpt: chars.slice(0, 11).join('') + (chars.length > 11 ? '…' : ''),
+      replies: (row.children || []).filter(visibleRow) };
+  }
+  async function syncWishes() {
+    if (loading || sending) return;
+    const version = revision, snapshot = new Map();
+    loading = true;
+    updateSync();
+    try {
+      let total = 1;
+      for (let page = 1; page <= total; page++) {
+        const data = await requestWishes(page);
+        if (revision !== version || sending) return;
+        if (!Array.isArray(data.data) || !Number.isSafeInteger(data.totalPages)) throw Error('Invalid page');
+        if (page === 1) total = data.totalPages;
+        for (const row of data.data) {
+          if (!visibleRow(row) || row.rid) continue;
+          const item = makeWish(row);
+          snapshot.set(item.id, item);
+        }
+        if (!wishes.size && page === 1) for (const [id, w] of snapshot) wishes.set(id,w);
+      }
+      wishes.clear();
+      for (const [id, w] of snapshot) wishes.set(id,w);
+      loadError = '';
+      if (wishDialog.open) {
+        if (selected && !wishes.has(selected)) {
+          openWishes(null,true);
+          $('#wishError').textContent = '这颗星星已不在树上。';
+        } else if (selected) showThread();
+        else if (browsing) showList();
+      }
+    } catch {
+      loadError = '心愿同步失败，点「刷新」重试。';
+    } finally {
+      loading = false;
+      if (browsing && wishDialog.open && !wishes.size) showList();
+      updateSync();
+    }
+  }
+  function updateSync() {
+    $('#wishSync').textContent = temporary ? '浏览器未开放本地存储，关闭或刷新页面后预览内容会消失。' : loading ? '正在读取心愿…' : loadError;
+    $('#wishRefresh').disabled = loading || sending;
+    $('#wishBrowse').textContent = browsing ? '＋ 写心愿' : '全部心愿 · ' + wishes.size;
+  }
+  function card(meta, body, onClick) {
+    const el = document.createElement(onClick ? 'button' : 'div');
+    el.className = 'wish-card';
+    const caption = document.createElement('small'), message = document.createElement('p');
+    caption.textContent = meta;
+    message.textContent = body;
+    el.append(caption, message);
+    if (onClick) el.onclick = onClick;
+    return el;
+  }
+  function showThread() {
+    const w = wishes.get(selected);
+    $('#wishMeta').textContent = describe(w.row);
+    $('#wishBody').textContent = w.body;
+    $('#replyCount').textContent = w.replies.length ? '评论 · ' + w.replies.length : '还没有评论';
+    const box = $('#wishReplies'), before = box.scrollTop;
+    box.replaceChildren(...w.replies.map(r => card(describe(r), plainText(r))));
+    box.scrollTop = before;
+  }
+  function showList() {
+    const box = $('#wishList');
+    box.replaceChildren();
+    if (!wishes.size) {
+      if (!loadError && !loading) box.textContent = '树上还没有心愿，来挂第一颗星吧。';
+      return;
+    }
+    const entries = Array.from(wishes.values());
+    entries.sort((a,b) => new Date(b.row.time) - new Date(a.row.time));
+    for (const w of entries.slice(0,listSize)) {
+      box.append(card(describe(w.row) + ' · ' + w.replies.length + ' 条评论', w.body, () => openWishes(w.id)));
+    }
+    if (entries.length > listSize) {
+      const more = document.createElement('button');
+      more.className = 'wish-link';
+      more.textContent = '更多心愿 ↓';
+      more.onclick = () => { listSize += 30; showList(); };
+      box.append(more);
+    }
+  }
+  function countText() {
+    $('#wishLimit').textContent = wishText.value.length + ' / 200';
+  }
+  function openWishes(id = null, list = false) {
+    if (sending) return;
+    setPanel(false);
+    selected = id;
+    browsing = list;
+    $('#wishHeading').textContent = list ? '树上的心愿' : id ? '这颗星的心愿' : '许个心愿';
+    $('#wishNotice').textContent = previewOnly ? '本地预览 · 只保存在这台设备，网站上才会公开。' :
+      (list || id ? '' : '写下心愿，它会变成一颗金色星星。放大树，点星星就能读到。');
+    $('#wishDetail').hidden = !id;
+    $('#wishForm').hidden = list;
+    $('#wishList').hidden = !list;
+    $('#wishError').textContent = '';
+    if (id) {
+      showThread();
+      $('#wishReplies').scrollTop = 0;
+      $('#wishBody').scrollTop = 0;
+    }
+    if (list) showList();
+    wishText.rows = id ? 2 : 4;
+    wishText.placeholder = id ? '给这颗星星留句话…' : '今年圣诞节，我希望…';
+    wishText.setAttribute('aria-label', id ? '评论' : '心愿');
+    wishText.value = drafts.get(selected) || '';
+    countText();
+    $('#wishTip').textContent = previewOnly ? '仅本机可见' : '公开可见，请勿填写隐私信息';
+    $('#wishSubmit').textContent = id ? '发送评论' : '挂上星星';
+    updateSync();
+    if (!wishDialog.open) wishDialog.showModal();
+    wishDialog.scrollTop = 0;
+  }
+  $('#wishBtn').onclick = () => openWishes();
+  $('#wishBrowse').onclick = () => openWishes(null, !browsing);
+  $('#wishRefresh').onclick = syncWishes;
+  $('#wishClose').onclick = () => wishDialog.close();
+  wishDialog.addEventListener('cancel', e => { if (sending) e.preventDefault(); });
+  wishDialog.onclick = e => { if (e.target === wishDialog && !sending) wishDialog.close(); };
+  wishText.oninput = () => {
+    drafts.set(selected, wishText.value);
+    $('#wishError').textContent = '';
+    countText();
+  };
+  function focusWish(w) {
+    wishDialog.close();
+    if (targetSpread) toggleScatter();
+    const angle = -Math.PI / 2 - w.a - yaw;
+    targetYaw = yaw + Math.atan2(Math.sin(angle), Math.cos(angle));
+    targetPitch = -.075;
+    targetDist = 1040;
+    highlighted = w.id;
+    holdUntil = time + 6;
+    overWish = false;
+  }
+  $('#locateWish').onclick = () => focusWish(wishes.get(selected));
+  function lockForm(lock) {
+    sending = lock;
+    for (const el of wishDialog.querySelectorAll('button,input,textarea')) el.disabled = lock;
+    updateSync();
+  }
+  $('#wishForm').onsubmit = async e => {
+    e.preventDefault();
+    const text = wishText.value.trim(), error = $('#wishError');
+    if (sending || browsing) return;
+    if (!text) { error.textContent = '先写点内容吧。'; wishText.focus(); return; }
+    const parent = wishes.get(selected);
+    const post = { nick: wishName.value.trim() || '匿名', comment:text, url:wishPath,
+      mail:'', link:'', ua:navigator.userAgent };
+    if (parent) {
+      post.pid = post.rid = parent.row.objectId;
+      post.at = parent.row.nick || '匿名';
+    }
+    const button = $('#wishSubmit'), label = button.textContent;
+    error.textContent = '';
+    button.textContent = '发送中…';
+    lockForm(true);
+    try {
+      const row = await requestWishes(1, post);
+      if (row && typeof row === 'object' && !row.orig && !row.comment) row.orig = text;
+      if (row.objectId == null && !row.status) throw Error('No receipt');
+      revision++;
+      drafts.delete(selected);
+      wishText.value = '';
+      countText();
+      if (!visibleRow(row)) {
+        error.textContent = row.status === 'waiting' ? '已提交，审核通过后公开。' : '内容暂未公开，请稍后查看。';
+        return;
+      }
+      if (parent) {
+        parent.replies.push(row);
+        showThread();
+        const box = $('#wishReplies');
+        box.scrollTop = box.scrollHeight;
+      } else {
+        const w = makeWish(row);
+        wishes.set(w.id,w);
+        focusWish(w);
+        showToast(previewOnly ? '已挂上星星 · 仅本机预览' : '心愿已挂上树，点金色星星看评论');
+      }
+    } catch (err) {
+      error.textContent = err.reason || '未能确认是否发送成功，内容已保留。请先刷新心愿再试。';
+    } finally {
+      lockForm(false);
+      button.textContent = label;
+    }
+  };
+  setInterval(() => { if (!document.hidden && !(browsing && wishDialog.open)) syncWishes(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncWishes(); });
+
+  /* 与照片共用相机。只让可见的星星和摘要接收点击。 */
+  const wishShape = new Path2D();
+  for (let i=0; i<10; i++) {
+    const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? .5 : 1;
+    wishShape.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+  }
+  wishShape.closePath();
+  function drawWishes(zoom) {
+    wishHits = [];
+    labelHits = [];
+    const reading = wishes.size > 0 && zoom >= .17 && spread < .2;
+    document.body.classList.toggle('reading-stars', reading);
+    if (!wishes.size || spread >= .55) return;
+    const opacity = 1 - spread / .55;
+    for (const w of wishes.values()) {
+      const p = projectRaw(w.x,w.y,w.z);
+      if (!p || p.x < -16 || p.x > W+16 || p.y < 0 || p.y > H-52) continue;
+      const active = w.id === highlighted && time < holdUntil;
+      wishHits.push({ ...p, w, active, radius: (active ? 17 : 12) + zoom * 6 });
+    }
+    wishHits.sort((a,b) => Number(a.active) - Number(b.active) || b.depth - a.depth);
+    ctx.save();
+    ctx.lineJoin = 'round';
+    for (const p of wishHits) {
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      const pulse = Math.sin(time*2.8 + p.w.a);
+      const size = p.radius + pulse * .8;
+      ctx.scale(size,size);
+      ctx.globalAlpha = opacity * (p.depth > dist && !p.active ? .78 : 1);
+      if (p.active) {
+        ctx.strokeStyle = '#ffeab6';
+        ctx.lineWidth = .065;
+        ctx.beginPath(); ctx.arc(0,0,1.28 + .1*pulse,0,TAU); ctx.stroke();
+      }
+      ctx.strokeStyle = '#472443';
+      ctx.lineWidth = .27;
+      ctx.stroke(wishShape);
+      ctx.shadowColor = '#ffac32';
+      ctx.shadowBlur = 9 + pulse * 3;
+      ctx.fillStyle = '#ffc451';
+      ctx.fill(wishShape);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#fff6ce';
+      ctx.lineWidth = .09;
+      ctx.stroke(wishShape);
+      ctx.scale(.54,.54);
+      ctx.fillStyle = '#fff5c9';
+      ctx.fill(wishShape);
+      ctx.restore();
+    }
+    if (reading) {
+      ctx.globalAlpha = opacity;
+      ctx.font = '500 13px system-ui,"Noto Sans SC","Microsoft YaHei",sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      // 前排优先，摘要避开其他摘要和星星，在窄屏上自动换边。
+      for (let i=wishHits.length-1; i>=0 && labelHits.length < 10; i--) {
+        const p = wishHits[i], str = p.w.excerpt;
+        const width = Math.ceil(ctx.measureText(str).width) + 24;
+        const gap = p.radius + 6, right = p.x + gap, left = p.x - gap - width;
+        const center = clamp(p.x - width/2,8,W-width-8);
+        const sides = p.x > viewX ? [right,left] : [left,right];
+        const places = [...sides.map(x => [x,p.y-16]), [center,p.y-gap-32], [center,p.y+gap]];
+        for (const [x,y] of places) {
+          if (x < 6 || x + width > W-6 || y < 48 || y+32 > H-85) continue;
+          if (labelHits.some(b => b.x < x+width+5 && b.x+b.width+5 > x && Math.abs(y-b.y)<37)) continue;
+          if (!p.active && wishHits.some(q => q!==p && q.x>x-14 && q.x<x+width+14 && q.y>y-14 && q.y<y+46)) continue;
+          rr(ctx,x,y,width,32,12);
+          ctx.fillStyle = 'rgba(14,14,40,.94)';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = p.active ? '#ffda91' : '#ffdeab88';
+          ctx.stroke();
+          ctx.fillStyle = '#fff4df';
+          ctx.fillText(str,x+12,y+16);
+          labelHits.push({x,y,width,w:p.w});
+          break;
+        }
+      }
+    }
+    ctx.restore();
+  }
+  function hitWish(x,y) {
+    const label = labelHits.find(l => x>=l.x && x<=l.x+l.width && y>=l.y && y<=l.y+32);
+    if (label) return label.w;
+    let nearest = null, distance = 22;
+    for (const p of wishHits) {
+      const d = Math.hypot(x-p.x,y-p.y);
+      if (d <= distance) { nearest = p.w; distance = d; }
+    }
+    return nearest;
+  }
+
   /* ---------- pointer interactions ---------- */
   function canvasPos(e) {
     const r = canvas.getBoundingClientRect();
@@ -1508,14 +1969,17 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
     const pos = canvasPos(e);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2 && !draggingPhoto) {
+    if (pointers.size === 2) {
+      if (draggingPhoto) endPhotoDrag(e);
+      canvas.classList.remove('grabbing');
       // begin pinch
       const pts = [...pointers.values()];
       lastPinch = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       orbitDrag = null;
       return;
     }
-    const hit = hitPhoto(pos.x, pos.y);
+    const wish = hitWish(pos.x, pos.y);
+    const hit = !wish && hitPhoto(pos.x, pos.y);
     if (hit) {
       draggingPhoto = hit;
       hit.dragging = true;
@@ -1531,7 +1995,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
       canvas.classList.add('grabbing');
       return;
     }
-    orbitDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, downX: pos.x, downY: pos.y };
+    orbitDrag = { wish, id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, downX: pos.x, downY: pos.y };
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     canvas.classList.add('grabbing');
   });
@@ -1561,9 +2025,10 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
       return;
     }
     if (e.pointerType === 'mouse') {
-      const hit = hitPhoto(pos.x, pos.y);
+      overWish = !!hitWish(pos.x, pos.y);
+      const hit = !overWish && hitPhoto(pos.x, pos.y);
       hoveredPhoto = hit;
-      canvas.classList.toggle('photo-hover', !!hit);
+      canvas.classList.toggle('photo-hover', !!hit || overWish);
     }
   });
 
@@ -1575,11 +2040,13 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
       return;
     }
     if (orbitDrag && e.pointerId === orbitDrag.id) {
-      const wasClick = orbitDrag.moved < 5;
+      const { wish } = orbitDrag;
+      const wasClick = orbitDrag.moved < 8;
       const ox = orbitDrag.downX, oy = orbitDrag.downY;
       orbitDrag = null;
       canvas.classList.remove('grabbing');
-      if (wasClick) spawnBurst(ox, oy, 30, 180);
+      if (wasClick && wish && wishes.has(wish.id)) openWishes(wish.id);
+      else if (wasClick) spawnBurst(ox, oy, 30, 180);
     }
   }
   canvas.addEventListener('pointerup', onPointerEnd);
@@ -1593,6 +2060,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
     lastPinch = null;
   });
   canvas.addEventListener('pointerleave', () => {
+    overWish = false;
     if (!draggingPhoto && !orbitDrag) { hoveredPhoto = null; canvas.classList.remove('photo-hover'); }
   });
   canvas.addEventListener('wheel', e => {
@@ -1602,6 +2070,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
   }, { passive: false });
 
   document.addEventListener('keydown', e => {
+    if (wishDialog.open) return;
     if (e.key === 'Escape') { setPanel(false); return; }
     const tag = (e.target && e.target.tagName) || '';
     if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag) || (e.target && e.target.isContentEditable)) return;
@@ -1610,6 +2079,7 @@ body.drop-active .drop-veil{opacity:1;visibility:visible}
   });
 
   /* ---------- init ---------- */
+  syncWishes();
   resizeNow();
   buildSnow();
   buildAmbient();
