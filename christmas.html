@@ -231,7 +231,7 @@ button.wish-card p{white-space:nowrap!important;text-overflow:ellipsis;overflow:
 </section>
 
 <nav class="dock" aria-label="圣诞树控制栏">
-  <a class="dbtn" href="index.html" title="回到博客" style="text-decoration:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>博客</a>
+  <a class="dbtn" href="index.html#home" target="_top" title="回到博客" style="text-decoration:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>博客</a>
   <button class="dbtn primary" id="wishBtn" aria-haspopup="dialog" title="写下心愿，挂上星星">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.2 6.6 7.3 1-5.3 5.2 1.3 7.2-6.5-3.4L5.5 22l1.3-7.2-5.3-5.2 7.3-1Z"/></svg>
     <span class="label">许愿</span>
@@ -1583,7 +1583,7 @@ button.wish-card p{white-space:nowrap!important;text-overflow:ellipsis;overflow:
   const wishDialog = $('#wishDialog'), wishText = $('#wishText'), wishName = $('#wishName');
   const wishAPI = 'https://comments.evenlyif.cn/api/comment';
   const wishPath = '/christmas.html';
-  const previewOnly = !['http:', 'https:'].includes(location.protocol);
+  const previewOnly = !['evenlyif.cn','www.evenlyif.cn'].includes(location.hostname);
   let previewRows = [], temporary = false;
   const previewKey = 'evenlyif.christmas.preview.1';
   const wishes = new Map(), drafts = new Map();

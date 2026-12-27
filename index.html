@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lan 的个人博客</title>
 <meta name="description" content="Lan 的个人博客：日常、技术与随笔。">
 <link rel="canonical" href="https://evenlyif.cn/">
@@ -11,64 +11,92 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/waline.css">
-</head>
+<script>try{if(localStorage.lanMode==='night')document.documentElement.className='night'}catch{}</script><link rel="stylesheet" href="assets/desk.css"></head>
 <body>
-<header class="site-header">
-  <a class="brand" href="#home">Lan<span>·博客</span></a>
-  <nav>
-    <a href="#home">首页</a><a href="#about">关于我</a><a href="#posts">文章</a>
-    <a href="#posts" data-nav-cat="日常">日常</a><a href="#posts" data-nav-cat="技术">技术</a><a href="#posts" data-nav-cat="随笔">随笔</a><a href="facebook.html">Facebook 动态</a><a href="christmas.html">🎄 圣诞树</a>
-  </nav>
-</header>
-
-<main id="home">
-  <section class="hero">
-    <p class="eyebrow">你好，我是</p>
-    <h1>Lan</h1>
-    <p class="lead">你好，我是 Lan。这就是我的私人博客</p>
-    <div class="hero-meta">
-      <span>日常</span><span>技术</span><span>随笔</span>
+<header><div class="wrap bar">
+<a class="brand" href="#home" aria-label="Lan 的博客 首页"><b>Lan<span>.</span></b></a>
+<nav id="nav"><a href="#home">首页</a><a href="#feed">动态</a><a href="#tree">圣诞树</a><a href="#about">关于我</a></nav>
+<div class="tools"><label class="search"><i data-i="search"></i><input type="search" id="search" placeholder="搜索文章…" aria-label="搜索文章"><kbd>/</kbd></label>
+<button id="focusMode" aria-label="沉浸模式" title="沉浸模式 (F)"><i data-i="expand"></i><span>沉浸</span></button>
+<button id="mode" aria-label="切换夜间模式"><i data-i="sun"></i><i data-i="moon"></i></button>
+<button id="menu" aria-label="菜单" aria-expanded="false"><i data-i="menu"></i></button></div></div></header>
+<dialog id="studio" aria-label="Lan 的湖畔书桌">
+<div id="view">
+  <div id="camera"><div id="art">
+    <picture><source media="(max-aspect-ratio: 9/10)" srcset="assets/desk/portrait.webp"><img alt="窗外是广西的青山碧水，书桌上摆着电脑和摊开的笔记本" src="assets/desk/wide.webp" decoding="async"></picture>
+    <picture class="dusk"><source media="(max-aspect-ratio: 9/10)" srcset="assets/desk/portrait-night.webp"><img src="assets/desk/wide-night.webp" alt="" decoding="async" fetchpriority="low"></picture>
+  </div></div>
+  <div id="spots">
+    <button data-room="tech" aria-label="电脑，技术"><span><b></b>技术</span></button>
+    <button data-room="diary" aria-label="笔记本，日常"><span><b></b>日常</span></button>
+    <button data-room="lake" aria-label="窗外风景，随笔"><span><b></b>随笔</span></button>
+  </div>
+</div>
+<section id="surface" hidden>
+  <div id="sheet" tabindex="-1"></div>
+  <div id="meter"></div>
+</section>
+<div id="studioBar">
+  <strong id="sign">Lan<span>.</span></strong>
+  <button type="button" id="toDesk" hidden>回到书桌</button>
+  <button type="button" id="light" aria-label="切换日夜"></button>
+  <button type="button" id="leave" title="退出沉浸 (F)">退出沉浸</button>
+</div>
+</dialog>
+<main>
+<section class="hero wrap">
+<h1>你好，我是 <strong>Lan</strong>。</h1>
+<p>这里是我的个人博客，记录日常、技术和一些随笔。</p>
+</section>
+<section class="wrap stream" id="posts">
+<div class="line"><h2><span aria-live="polite" id="heading">最新文章</span></h2>
+<div class="cats" aria-label="文章分类" role="group"><button>全部</button><button>日常</button><button>技术</button><button>随笔</button></div>
+</div>
+<div id="cards"></div><div id="empty" hidden>没有匹配的文章 <button class="link" id="clear">清空筛选</button></div>
+</section>
+<section class="wrap page" id="feed" hidden><h2>Facebook 动态</h2>
+    <div class="fb-grid">
+      <article class="fb-card">
+        <p class="meta">2026-11-30 11:00 · Facebook</p>
+        <div class="fb-photos count-4">
+          <a href="assets/fb/fb-2026-11-30-1.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2026-11-30-1.webp" alt="上海照片 1" loading="lazy"></a>
+          <a href="assets/fb/fb-2026-11-30-2.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2026-11-30-2.webp" alt="上海照片 2" loading="lazy"></a>
+          <a href="assets/fb/fb-2026-11-30-3.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2026-11-30-3.webp" alt="上海照片 3" loading="lazy"></a>
+          <a href="assets/fb/fb-2026-11-30-4.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2026-11-30-4.webp" alt="上海照片 4" loading="lazy"></a>
+        </div>
+        <p class="fb-link"><a href="https://facebook.com/100072274080042/posts/pfbid027hUfc6o9q3AN9TzH3kDrB1uShLuBAYkh3f1bfsY6ienushpNjDPoeDSgfworJR12l/" target="_blank" rel="noopener">在 Facebook 查看原文 ↗</a></p>
+      </article>
+      <article class="fb-card">
+        <p class="meta">2026-02-27 01:00 · Facebook</p>
+        <div class="fb-photos count-1"><a href="assets/fb/fb-2026-02-27.jpg" target="_blank" rel="noopener"><img src="assets/fb/fb-2026-02-27.jpg" alt="Facebook 动态配图" loading="lazy"></a></div>
+        <p class="fb-link"><a href="https://facebook.com/100072274080042/posts/pfbid026gHY8FjJex9BUFsZXiTduNZ83QYtaGR6AeKVPdhBVzc29uYWgeA44jF3dHULaN5Rl/" target="_blank" rel="noopener">在 Facebook 查看原文 ↗</a></p>
+      </article>
+      <article class="fb-card">
+        <p class="meta">2025-10-28 15:51 · Facebook</p>
+        <p>夕阳🌇</p>
+        <div class="fb-photos count-4">
+          <a href="assets/fb/fb-2025-10-28-1.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2025-10-28-1.webp" alt="夕阳照片 1" loading="lazy"></a>
+          <a href="assets/fb/fb-2025-10-28-2.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2025-10-28-2.webp" alt="夕阳照片 2" loading="lazy"></a>
+          <a href="assets/fb/fb-2025-10-28-3.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2025-10-28-3.webp" alt="夕阳照片 3" loading="lazy"></a>
+          <a href="assets/fb/fb-2025-10-28-4.webp" target="_blank" rel="noopener"><img src="assets/fb/fb-2025-10-28-4.webp" alt="夕阳照片 4" loading="lazy"></a>
+        </div>
+        <p class="fb-link"><a href="https://facebook.com/100072274080042/posts/pfbid02kn9oBEntDC7fRTXKvwiq2rs6sRmKukHq7Emospxhdw3yPcX2q3Ho3dzsdpTfPwtjl/" target="_blank" rel="noopener">在 Facebook 查看原文 ↗</a></p>
+      </article>
+      <article class="fb-card">
+        <p class="meta">2025-06-30 19:18 · Facebook</p>
+        <p>考前出来逛，</p>
+        <div class="fb-photos count-1"><a href="assets/fb/fb-2025-06-30.jpg" target="_blank" rel="noopener"><img src="assets/fb/fb-2025-06-30.jpg" alt="Facebook 动态配图" loading="lazy"></a></div>
+        <p class="fb-link"><a href="https://facebook.com/100072274080042/posts/pfbid0DvRBouTMgYs4pHKFxaSfHpUTvZS1baxbB6bzzs2VEfpp43DPCY8pma7GVXXUxHkCl/" target="_blank" rel="noopener">在 Facebook 查看原文 ↗</a></p>
+      </article>
     </div>
-    <div class="hero-actions"><a class="btn primary" href="#posts">看文章</a><a class="btn" href="#about">了解我</a></div>
   </section>
-
-  <section id="about" class="card">
-    <h2>关于我</h2>
-    <p>这里以后由我自己慢慢补充，当然也可能懒得写也就不怎往里添加内容了</p>
-    
-  </section>
-
-  <section id="posts" class="posts-section">
-    <div class="posts-head">
-      <h2>文章</h2>
-      <input id="search" type="search" placeholder="搜索文章…" aria-label="搜索文章">
-    </div>
-    <div class="filters" role="group" aria-label="分类">
-      <button class="chip active" data-cat="全部">全部</button>
-      <button class="chip" data-cat="日常">日常</button>
-      <button class="chip" data-cat="技术">技术</button>
-      <button class="chip" data-cat="随笔">随笔</button>
-    </div>
-    <div id="post-list" class="post-grid"></div>
-    <p id="empty" class="empty" hidden>没有找到符合条件的文章。</p>
-  </section>
-
-
-
-  <article id="reader" class="card reader" hidden>
-    <button id="back" class="btn small">← 返回文章列表</button>
-    <p id="reader-meta" class="meta"></p>
-    <h2 id="reader-title"></h2>
-    <div id="reader-body" class="reader-body"></div>
-    <div id="comments" class="comments"></div>
-  </article>
+<section class="wrap page" id="about" hidden><div class="bio"><div><h2>你好，我是 Lan</h2><p>这是我在网上的一个小家。平时喜欢折腾 ESP32、3D 打印和游戏 Mod，也会拍视频、写写日常。</p><p>开这个博客，是想把日子认真记下来。写给以后的自己看。</p><a class="primary" href="#posts">读读我的文章<i data-i="next"></i></a></div></div></section>
+<section id="tree" hidden></section>
+<article id="reader" class="page wrap" hidden></article>
 </main>
-
-<footer>
-  <p>© 2026 Lan · evenlyif.cn</p>
-  <p class="muted">新增文章：编辑 <code>assets/posts.js</code>，在列表里加一条，再重新上传网站文件即可。</p>
-</footer>
+<footer class="wrap"><span>© 2026 Lan · evenlyif.cn</span><button id="topBtn">回到顶部 ↑</button></footer>
+<dialog id="zoom" aria-label="照片大图"><img alt=""><button aria-label="关闭大图">×</button></dialog>
 <script src="assets/posts.js"></script>
+<script src="assets/desk.js"></script>
 <script src="assets/app.js"></script>
-</body>
-</html>
+</body></html>
