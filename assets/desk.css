@@ -7,8 +7,7 @@
 #camera,#surface{transform-origin:0 0}
 #art{inset:auto;user-select:none}
 #art picture,#art img{display:block;height:100%;width:100%;pointer-events:none}
-#art .dusk{opacity:0;transition:opacity .85s}
-.night #art .dusk{opacity:1}
+
 #spots{pointer-events:none}
 #spots button{position:absolute;display:grid;place-items:center;pointer-events:auto;outline:0}
 #spots button:active{transform:none}
@@ -75,8 +74,10 @@
 .night [data-room="diary"] .print time{color:#e6c9a5}
 [data-room="diary"] .print h2{font-size:clamp(23px,3vw,31px)}
 [data-room="diary"] .print p:last-child{text-align:right}
-[data-room="lake"] .panorama{height:clamp(205px,41vh,480px);background:linear-gradient(transparent 72%,var(--bg)),url(desk/lake.webp) 76% 51%/cover}
-.night [data-room="lake"] .panorama{background-image:linear-gradient(transparent 72%,var(--bg)),url(desk/stars.webp)}
+[data-room="lake"] .panorama{position:relative;overflow:hidden;height:clamp(205px,41vh,480px);background:var(--sky)}
+.panorama picture{position:absolute;inset:0;pointer-events:none}
+.panorama img{width:100%;height:250%;object-fit:cover;object-position:50% 31%;display:block}
+.panorama:after{position:absolute;inset:0;content:"";background:linear-gradient(transparent 78%,var(--bg))}
 [data-room="lake"] .print{font-family:'Songti SC','Noto Serif CJK SC',serif;padding-top:18px}
 [data-room="lake"] .print time{color:var(--teal)}
 @media(max-width:665px){
@@ -93,7 +94,7 @@
  #studio[data-room="diary"] #surface{--margin:26px;--lh:35px}
  [data-room="diary"] .print{padding:0 max(20px,var(--R)) 10vh max(40px,var(--L));font-size:18px}
  .binding{left:5px;width:12px}
- [data-room="lake"] .panorama{height:clamp(200px,33vh,330px);background-position:78% 50%}
+ [data-room="lake"] .panorama{height:clamp(200px,33vh,330px);}
  #studio[data-room="tech"] #surface{border:none;border-radius:0}
 }
 @media(max-height:500px){
@@ -119,3 +120,25 @@
 .night [data-room="tech"] .statusline{background:#14364d}
 [data-room="tech"] .ide,[data-room="tech"] .statusline,#surface{transition:background-color .35s,color .35s}
 #studio:focus{outline:none}
+:root.dusk{--bg:#fff9f5;--ink:#432f41;--text:#704c52;--quiet:#826069;--line:#efdcd6;--soft:#f8ece6;--teal:#a74d34;--blue:#884d62;--sky:#f6e8ee;--mint:#ffe9ce;color-scheme:light}
+.dusk #studioBar>button,.dusk #spots span{background:#fff4e8f5;color:#683528}
+.dusk #spots b{background:#bc522c;box-shadow:0 0 0 4px #e38a4629}
+.dusk #spots b:before{box-shadow:0 0 0 1px #c878439e}
+.dusk #sign span{color:#ffcc85}
+.dusk #studio[data-room="diary"] #surface{--paper:#ffefd6;--rule:#b97f6840;--pencil:#58342b}
+.dusk #studio[data-room="tech"] #surface{background:#272236}
+.dusk [data-room="tech"] .ide{background:#3f344b}
+.dusk [data-room="tech"] .statusline{background:#523e52}
+.dusk [data-room="tech"] h2{color:#ffd198}
+.dusk [data-room="tech"] time{color:#ffc3aa}
+.dusk [data-room="tech"] .print:before{border-color:#614e61}
+.tools{position:relative}
+#modeOptions,#lightOptions{position:absolute;top:calc(100% + 12px);right:0;padding:6px;width:min(246px,calc(100vw - 32px));max-height:calc(100dvh - 96px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;pointer-events:auto;z-index:9;border-radius:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 35px #0c1e3926;animation:reveal .22s ease-out}
+#modeOptions button,#studio #lightOptions button{width:100%;border-radius:10px;min-height:46px;padding:0 11px;display:flex;align-items:center;gap:10px;color:var(--ink);background:none;font-size:15px;line-height:1.4;box-shadow:none;transform:none;white-space:nowrap;font-weight:500}
+.lighting svg{width:18px;height:18px;flex:none}
+.lighting small{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#modeOptions button:hover,#studio #lightOptions button:hover{background:var(--soft)}
+#modeOptions button[aria-pressed=true],#studio #lightOptions button[aria-pressed=true]{background:var(--mint);color:var(--teal);font-weight:650}
+#modeOptions button:focus-visible,#studio #lightOptions button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+@media(max-width:360px){#modeOptions{right:-4px}}
+@media(max-aspect-ratio:9/10){#spots button[data-room=lake] span{top:-15%}}
