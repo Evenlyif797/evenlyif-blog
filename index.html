@@ -9,23 +9,21 @@
 <meta property="og:title" content="Lan 的个人博客">
 <meta property="og:description" content="日常、技术与随笔。">
 <meta property="og:type" content="website">
+<script src="assets/time.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/waline.css">
-<script>try{if(localStorage.lanMode==='night')document.documentElement.className='night'}catch{}</script><link rel="stylesheet" href="assets/desk.css"></head>
+<link rel="stylesheet" href="assets/desk.css"></head>
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#home" aria-label="Lan 的博客 首页"><b>Lan<span>.</span></b></a>
 <nav id="nav"><a href="#home">首页</a><a href="#feed">动态</a><a href="#tree">圣诞树</a><a href="#about">关于我</a></nav>
 <div class="tools"><label class="search"><i data-i="search"></i><input type="search" id="search" placeholder="搜索文章…" aria-label="搜索文章"><kbd>/</kbd></label>
 <button id="focusMode" aria-label="沉浸模式" title="沉浸模式 (F)"><i data-i="expand"></i><span>沉浸</span></button>
-<button id="mode" aria-label="切换夜间模式"><i data-i="sun"></i><i data-i="moon"></i></button>
+<button type="button" id="mode" aria-label="切换光线"></button>
 <button id="menu" aria-label="菜单" aria-expanded="false"><i data-i="menu"></i></button></div></div></header>
-<dialog id="studio" aria-label="Lan 的湖畔书桌">
+<dialog id="studio" aria-label="Lan 的南宁书桌">
 <div id="view">
-  <div id="camera"><div id="art">
-    <picture><source media="(max-aspect-ratio: 9/10)" srcset="assets/desk/portrait.webp"><img alt="窗外是广西的青山碧水，书桌上摆着电脑和摊开的笔记本" src="assets/desk/wide.webp" decoding="async"></picture>
-    <picture class="dusk"><source media="(max-aspect-ratio: 9/10)" srcset="assets/desk/portrait-night.webp"><img src="assets/desk/wide-night.webp" alt="" decoding="async" fetchpriority="low"></picture>
-  </div></div>
+  <div id="camera"><div id="art" role="img" aria-label="窗外的南宁大桥、邕江和广西文化艺术中心，桌上的电脑和笔记本"></div></div>
   <div id="spots">
     <button data-room="tech" aria-label="电脑，技术"><span><b></b>技术</span></button>
     <button data-room="diary" aria-label="笔记本，日常"><span><b></b>日常</span></button>
@@ -39,7 +37,7 @@
 <div id="studioBar">
   <strong id="sign">Lan<span>.</span></strong>
   <button type="button" id="toDesk" hidden>回到书桌</button>
-  <button type="button" id="light" aria-label="切换日夜"></button>
+  <button type="button" id="light" aria-label="切换光线"></button>
   <button type="button" id="leave" title="退出沉浸 (F)">退出沉浸</button>
 </div>
 </dialog>
