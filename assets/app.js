@@ -2,6 +2,8 @@
 'use strict';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const icons={
+clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+sunset:'M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 2v5m-2-2 2 2 2-2M3.5 8.5 5 10m14 0 1.5-1.5',
 expand:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
 shrink:'M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5',
 search:'M18 18l4 4 M19 10.5A8.5 8.5 0 1 1 2 10.5a8.5 8.5 0 1 1 17 0',
@@ -17,7 +19,7 @@ leaf:'M4 18C-1 1 14 7 21 2c1 15-5 20-14 17M2 22c3-6 8-7 13-12'
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+icons[k]+'"/></svg>';
 all('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const cards=$('#cards'),search=$('#search'),root=document.documentElement,mode=$('#mode'),reader=$('#reader'),main=$('main'),hero=$('.hero'),posts=$('#posts');
+const cards=$('#cards'),search=$('#search'),root=document.documentElement,reader=$('#reader'),main=$('main'),hero=$('.hero'),posts=$('#posts');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let cat='全部',current='',lastY=0,comments,turn=0;
 const data=window.POSTS.slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -38,9 +40,7 @@ const reading=()=>current.startsWith('read/');
 const scrollPosts=()=>go(posts.offsetTop-$('header').offsetHeight+1);
 function closeMenu(){$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
-function syncMode(){let n=root.classList.contains('night');$('#light').innerHTML=icon(n?'sun':'moon');mode.setAttribute('aria-label',n?'切换日光模式':'切换夜间模式');mode.title=mode.ariaLabel;mode.setAttribute('aria-pressed',n)}
-mode.onclick=()=>{root.classList.toggle('night');syncMode();try{localStorage.lanMode=root.classList.contains('night')?'night':'day'}catch{}};
-syncMode();
+installLights(icon,closeMenu);
 all('.cats button').forEach(b=>b.onclick=()=>{cat=b.textContent;render()});
 $('#clear').onclick=()=>{search.value='';cat='全部';render();search.focus({preventScroll:true})};
 function change(key,replace=false){
@@ -120,7 +120,7 @@ function move(kind,update){
  }
 }
 const studioDialog=$('#studio');
-const desk=setupDesk({data,esc,content,reduce,mode,closeMenu});
+const desk=setupDesk({data,esc,content,reduce,closeMenu});
 $('#focusMode').onclick=desk.open;
 function route(key,back=false){
  closeMenu();

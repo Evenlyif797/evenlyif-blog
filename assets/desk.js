@@ -1,5 +1,5 @@
 'use strict';
-function setupDesk({data,esc,content,reduce,mode,closeMenu}){
+function setupDesk({data,esc,content,reduce,closeMenu}){
  const el=id=>document.getElementById(id);
  const studio=el('studio'),sheet=el('sheet'),plane=el('surface'),camera=el('camera'),art=el('art'),spots=el('spots');
  art.onclick=e=>{
@@ -105,7 +105,7 @@ function setupDesk({data,esc,content,reduce,mode,closeMenu}){
   const post=posts.find(p=>p.id===s.post)||(posts.length===1?posts[0]:null);
   const tech=s.room==='tech',book=s.room==='diary';
   const markup=tech?'<div class="ide"><i></i><i></i><i></i><span>lan / tech / '+(post?esc(post.id):'index')+'.md</span></div>':book?'<div class="binding"></div>':'<div class="panorama"></div>';
-  const heading=tech?'技术手记':book?'日常手记':'湖畔随笔';
+  const heading=tech?'技术手记':book?'日常手记':'邕江随笔';
   let html=markup+'<div class="print">';
   if(post&&posts.length>1)html+='<button class="toc" data-toc>全部'+rooms[s.room]+'文章</button>';
   if(!post){
@@ -118,6 +118,8 @@ function setupDesk({data,esc,content,reduce,mode,closeMenu}){
   html+='</div>';
   if(tech)html+='<div class="statusline"><span>⑂ main</span><span>UTF-8　 Markdown</span></div>';
   sheet.innerHTML=html;
+  const skyline=sheet.querySelector('.panorama');
+  if(skyline)renderSky(skyline,document.documentElement.dataset.light);
   if(tech)sheet.querySelectorAll('.print > *').forEach((p,i)=>p.dataset.line=String(i+1).padStart(2,'0'));
   document.title=(post?.title||heading)+' · Lan';
   sheet.setAttribute('aria-label',post?.title||heading);
@@ -149,7 +151,7 @@ function setupDesk({data,esc,content,reduce,mode,closeMenu}){
    if(prev?.room!==room||depth!==1)fly(room,true);
    else sheet.focus({preventScroll:true})
   }else{
-   document.title='湖畔书桌 · Lan';
+   document.title='南宁书桌 · Lan';
    if(prev?.room)fly(prev.room,false)
   }
  }
@@ -183,7 +185,7 @@ function setupDesk({data,esc,content,reduce,mode,closeMenu}){
  const toc=()=>retreat(1,'desk/'+state.room);
  studio.oncancel=e=>{e.preventDefault();if(state?.post)toc();else if(state?.room)home();else leave()};
  studio.onkeydown=e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='f'){e.stopPropagation();e.preventDefault();leave()}};
- el('leave').onclick=leave;el('light').onclick=()=>mode.click();el('toDesk').onclick=home;
+ el('leave').onclick=leave;el('toDesk').onclick=home;
  pins.forEach(b=>b.onclick=()=>jump('desk/'+b.dataset.room));
  sheet.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.post)jump('desk/'+state.room+'/'+encodeURIComponent(b.dataset.post));else if(b?.hasAttribute('data-toc'))toc()};
  new ResizeObserver(layout).observe(studio);narrow.addEventListener('change',layout);

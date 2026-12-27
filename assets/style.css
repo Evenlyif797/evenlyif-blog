@@ -15,7 +15,7 @@ nav{gap:34px;font-size:15px;color:var(--text);white-space:nowrap}nav .on{font-we
 .tools{margin-left:auto;gap:16px}.search{background:var(--soft);padding:0 12px;gap:9px;height:36px;border-radius:9px;color:var(--quiet);font-size:14px;transition:background .3s,box-shadow .2s}
 input{outline:none;width:145px;color:var(--ink)}input::placeholder{color:var(--quiet)}kbd{font-size:13px}.search:focus-within{box-shadow:0 0 0 2px var(--teal)}
 #mode,#menu{display:grid;place-items:center;width:33px;height:38px;font-size:18px;color:var(--text)}
-#menu{display:none}#mode:hover{color:var(--teal);transform:rotate(-12deg)}#mode i:first-child,.night #mode i:last-child{display:none}.night #mode i:first-child{display:flex}
+#menu{display:none}#mode:hover{color:var(--teal);transform:rotate(-12deg)}#mode svg{width:21px;height:21px}
 .hero{position:relative;padding:70px 0 64px;isolation:isolate}
 .hero:before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc((100% - 100vw)/2);width:100vw;background:linear-gradient(transparent 45%,var(--bg)),linear-gradient(110deg,var(--sky),var(--mint));transition:opacity .3s}
 main{overflow:clip;min-height:calc(100vh - 198px)}
