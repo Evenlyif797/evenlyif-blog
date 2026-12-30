@@ -278,7 +278,7 @@ function colorOf(text,fallback){if(!text)return fallback;
   let best=null,bestAt=1e9;
   for(const [w,c] of COLORS){const i=text.indexOf(w);if(i>=0&&i<bestAt){bestAt=i;best=c}}
   return best===null?fallback:best}
-let renderer,scene3,camera,figure3,rotY=0,rotX=0,scale=1,auto=false,raf=null,vel=0,glReady=false;
+let renderer,scene3,camera,figure3,resizeGL,rotY=0,rotX=0,scale=1,auto=false,raf=null,vel=0,glReady=false;
 function mat(c,rough=.75){return new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.02})}
 function mesh(geo,m,x=0,y=0,z=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;return o}
 function capsule(r,len,m){return mesh(new THREE.CapsuleGeometry(r,len,6,14),m)}
@@ -470,10 +470,11 @@ function initGL(){
   const ring=mesh(new THREE.TorusGeometry(1.28,.025,10,60),mat(0xb3402a,.5),0,-1.55,0);
   ring.rotation.x=Math.PI/2;scene3.add(ring);
   figure3=new THREE.Group();scene3.add(figure3);
-  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;
-    renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  resizeGL=()=>{const w=canvas.clientWidth||520,h=canvas.clientHeight||600;
+    renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    renderer.setSize(w,h,false);
     camera.aspect=w/h;camera.updateProjectionMatrix()};
-  addEventListener("resize",resize);resize();
+  addEventListener("resize",resizeGL);resizeGL();
   (function loop(){requestAnimationFrame(loop);
     if($("viewer").classList.contains("open")){
       figure3.rotation.y=rotY;figure3.rotation.x=rotX;figure3.scale.setScalar(scale);
@@ -489,6 +490,7 @@ function fillViewer(){
 }
 function openViewer(){if(!cur)return;initGL();fillViewer();
   $("viewer").classList.add("open");document.body.style.overflow="hidden";
+  requestAnimationFrame(()=>{if(resizeGL)resizeGL()});
   rotY=-.7;rotX=0;scale=1;vel=0;
   const t0=performance.now();
   const intro=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);
