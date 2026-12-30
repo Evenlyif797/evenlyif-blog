@@ -128,7 +128,7 @@ button{font-family:inherit}
   <div class="figure" id="figure" title="点我换一套">
     <div class="arch"></div>
     <div class="fig" id="figImg" role="img" aria-label="穿搭人物"></div>
-    <div class="hint">点人物换一套 · 左右滑翻套 · <b>双击人物进 3D</b></div>
+    <div class="hint">点人物换一套 · 左右滑翻套</div>
   </div>
   <div class="info">
     <div class="kicker" id="kicker"></div>
@@ -137,7 +137,7 @@ button{font-family:inherit}
     <div class="tags" id="tags"></div>
     <div class="items" id="items"></div>
     <div class="actions">
-      <button class="btn accent" id="open3d">3D 旋转看这套</button>
+      
       <button class="btn" id="shuffle">换一套推荐</button>
       <button class="btn ghost" id="prev">上一套</button>
       <button class="btn ghost" id="next">下一套</button>
@@ -219,7 +219,7 @@ function apply(){
   document.querySelectorAll(".card").forEach((c,i)=>{
     c.style.transitionDelay=(i%12)*35+"ms";io.observe(c);
     c.onclick=()=>{show(DATA.find(d=>d.id===c.dataset.id));window.scrollTo({top:0,behavior:"smooth"})};
-    c.ondblclick=()=>{show(DATA.find(d=>d.id===c.dataset.id));openViewer()}});
+});
 }
 function show(d,dir=1){
   if(!d)return;cur=d;
@@ -249,11 +249,9 @@ $("figure").addEventListener("touchstart",e=>{touchX=e.touches[0].clientX;touchT
 $("figure").addEventListener("touchend",e=>{
   if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;touchX=null;
   if(Math.abs(dx)>46){step(dx<0?1:-1);e.preventDefault()}});
-let clickTimer=null;
-$("figure").onclick=()=>{clearTimeout(clickTimer);clickTimer=setTimeout(randomPick,270)};
-$("figure").ondblclick=e=>{e.preventDefault();clearTimeout(clickTimer);openViewer()};
+$("figure").onclick=randomPick;
 $("shuffle").onclick=randomPick;$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
-$("open3d").onclick=openViewer;
+
 $("fav").onclick=()=>{if(!cur)return;favs.has(cur.id)?favs.delete(cur.id):favs.add(cur.id);
   localStorage.setItem("wardrobe-favs",JSON.stringify([...favs]));show(cur);buildFilters();
   toast(favs.has(cur.id)?"已收藏":"已取消收藏")};
