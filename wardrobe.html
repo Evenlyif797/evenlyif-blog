@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>穿搭衣橱 · Lan 的个人博客</title>
+<meta name="description" content="152 套穿搭图鉴：按季节、衣型、鞋型、风格分类，点人物随机换装，每套带分件搜索词。">
+<style>
+:root{--ink:#2e2a26;--muted:#8a7f72;--accent:#b3402a;--paper:#faf6ef;--card:#fffdf8;--line:#e8ddcb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px 20px;background:rgba(250,246,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .back{font-size:14px;color:var(--accent)}
+.top h1{font-size:18px;letter-spacing:.12em}
+.top .count{margin-left:auto;font-size:13px;color:var(--muted)}
+.stage{max-width:1080px;margin:0 auto;padding:28px 20px 8px;display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:36px;align-items:center}
+.figure{position:relative;cursor:pointer;text-align:center}
+.figure .arch{position:absolute;inset:4% 6% 0;background:linear-gradient(180deg,#f3e4cf,#e9d3b8);border-radius:999px 999px 24px 24px}
+.figure .fig{position:relative;height:62vh;aspect-ratio:360/840;margin:0 auto;mix-blend-mode:multiply;transition:opacity .25s,transform .25s;background-image:url(assets/wardrobe-sheet.webp);background-size:1600% 1000%;background-repeat:no-repeat}
+.figure:active .fig{transform:scale(.985)}
+.figure .hint{position:relative;margin-top:6px;font-size:13px;color:var(--muted)}
+.info .kicker{font-size:13px;letter-spacing:.2em;color:var(--accent);margin-bottom:8px}
+.info h2{font-size:34px;line-height:1.25;margin-bottom:8px}
+.info .style{font-size:16px;color:var(--muted);margin-bottom:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tag{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.items{border-top:1px solid var(--line);margin-bottom:18px}
+.items div{display:flex;gap:14px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.items b{flex:0 0 44px;color:var(--accent);font-weight:600}
+.items span{flex:1}
+.items button{border:none;background:none;color:var(--muted);cursor:pointer;font-size:13px;white-space:nowrap}
+.items button:hover{color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{opacity:.85}
+.detail{max-width:1080px;margin:0 auto;padding:6px 20px 10px}
+.detail .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+.detail h3{font-size:16px;color:var(--accent);margin:16px 0 6px}
+.detail h3:first-child{margin-top:0}
+.detail p{font-size:15px;line-height:1.85;color:#4a4238}
+.filters{max-width:1080px;margin:18px auto 0;padding:0 20px}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.frow .lab{font-size:13px;color:var(--muted);width:44px}
+.chip{font-size:14px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.search{flex:1;min-width:180px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;outline:none}
+.grid{max-width:1080px;margin:14px auto 60px;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:center;padding:14px 8px 12px;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(90,70,40,.12)}
+.card.cur{outline:2px solid var(--accent)}
+.card .fig{height:210px;aspect-ratio:360/840;margin:0 auto;mix-blend-mode:multiply;background-image:url(assets/wardrobe-sheet.webp);background-size:1600% 1000%;background-repeat:no-repeat}
+.card .t{font-size:14px;font-weight:600;margin-top:8px;line-height:1.4}
+.card .s{font-size:12px;color:var(--muted);margin-top:3px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.show{opacity:1}
+@media(max-width:760px){.stage{grid-template-columns:1fr;gap:14px;padding-top:16px}.figure .fig{height:52vh}.info h2{font-size:26px}.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.card .fig{height:160px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html">← 回博客</a>
+  <h1>穿搭衣橱</h1>
+  <span class="count" id="count"></span>
+</header>
+
+<section class="stage">
+  <div class="figure" id="figure" title="点我换一套">
+    <div class="arch"></div>
+    <div class="fig" id="figImg" role="img" aria-label="穿搭人物"></div>
+    <div class="hint">点人物，随机换一套装扮</div>
+  </div>
+  <div class="info">
+    <div class="kicker" id="kicker"></div>
+    <h2 id="title"></h2>
+    <div class="style" id="style"></div>
+    <div class="tags" id="tags"></div>
+    <div class="items" id="items"></div>
+    <div class="actions">
+      <button class="btn" id="shuffle">换一套推荐</button>
+      <button class="btn ghost" id="prev">上一套</button>
+      <button class="btn ghost" id="next">下一套</button>
+      <button class="btn ghost" id="fav">收藏</button>
+      <button class="btn ghost" id="toggleDetail">完整解析</button>
+    </div>
+  </div>
+</section>
+
+<section class="detail" id="detail" hidden><div class="box" id="detailBox"></div></section>
+
+<section class="filters" id="filters"></section>
+<main class="grid" id="grid"></main>
+<div class="toast" id="toast"></div>
+
+<script src="assets/wardrobe-data.js"></script>
+<script>
+const DATA=window.WARDROBE||[];
+const $=id=>document.getElementById(id);
+const state={book:"全部",season:"全部",type:"全部",shoe:"全部",q:"",favOnly:false};
+let filtered=DATA.slice(), cur=null;
+const favs=new Set(JSON.parse(localStorage.getItem("wardrobe-favs")||"[]"));
+
+function pos(d){const c=d.idx%16,r=Math.floor(d.idx/16);return `background-position:${c*100/15}% ${r*100/9}%`}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600)}
+function uniq(key){return [...new Set(DATA.map(d=>d[key]).filter(Boolean))]}
+function buildFilters(){
+  const rows=[["来源","book",["全部",...uniq("book")]],["季节","season",["全部","春","夏","秋","冬","春秋"]],
+    ["衣型","type",["全部",...uniq("type")]],["鞋型","shoe",["全部",...uniq("shoe")]]];
+  $("filters").innerHTML=rows.map(([lab,key,vals])=>
+    `<div class="frow"><span class="lab">${lab}</span>`+vals.map(v=>
+      `<button class="chip${state[key]===v?" on":""}" data-k="${key}" data-v="${v}">${v}</button>`).join("")+"</div>").join("")
+    +`<div class="frow"><span class="lab">搜索</span><input class="search" id="q" placeholder="搜标题、风格、场景、单品，比如：牛仔 / 通勤 / 新中式" value="${state.q}">
+      <button class="chip${state.favOnly?" on":""}" id="favOnly">我的收藏</button></div>`;
+  document.querySelectorAll(".chip[data-k]").forEach(c=>c.onclick=()=>{state[c.dataset.k]=c.dataset.v;apply()});
+  $("q").oninput=e=>{state.q=e.target.value.trim();apply(false)};
+  $("favOnly").onclick=()=>{state.favOnly=!state.favOnly;apply()};
+}
+function match(d){
+  if(state.book!=="全部"&&d.book!==state.book)return false;
+  if(state.season!=="全部"&&d.season!==state.season&&!(d.season==="春秋"&&(state.season==="春"||state.season==="秋")))return false;
+  if(state.type!=="全部"&&d.type!==state.type)return false;
+  if(state.shoe!=="全部"&&d.shoe!==state.shoe)return false;
+  if(state.favOnly&&!favs.has(d.id))return false;
+  if(state.q){const hay=[d.title,d.style,d.styletag,d.scene,d.group,d.type,d.shoe,...d.items.map(i=>i.v)].join(" ");
+    if(!hay.includes(state.q))return false}
+  return true;
+}
+function apply(rebuild=true){
+  filtered=DATA.filter(match);
+  if(rebuild)buildFilters();
+  $("count").textContent=`共 ${DATA.length} 套 · 当前 ${filtered.length} 套`;
+  $("grid").innerHTML=filtered.length?filtered.map(d=>
+    `<div class="card${cur&&cur.id===d.id?" cur":""}" data-id="${d.id}">
+       <div class="fig" style="${pos(d)}"></div>
+       <div class="t">${d.title}</div><div class="s">${d.book} ${d.num} · ${d.season} · ${d.type}</div></div>`).join("")
+    :`<div class="empty">没有符合的穿搭，换个分类试试</div>`;
+  document.querySelectorAll(".card").forEach(c=>c.onclick=()=>{
+    show(DATA.find(d=>d.id===c.dataset.id));window.scrollTo({top:0,behavior:"smooth"})});
+}
+function show(d){
+  if(!d)return;cur=d;
+  const img=$("figImg");img.style.cssText=pos(d);img.setAttribute("aria-label",d.title);
+  $("kicker").textContent=`${d.book} · 第 ${d.num} 套`;
+  $("title").textContent=d.title;
+  $("style").textContent=d.style;
+  $("tags").innerHTML=[d.season+"季",d.type,d.shoe,d.styletag,d.scene].filter(Boolean)
+    .map(t=>`<span class="tag">${t}</span>`).join("");
+  $("items").innerHTML=d.items.map(i=>
+    `<div><b>${i.k}</b><span>${i.v}</span><button data-copy="${i.v.replace(/"/g,"&quot;")}">复制搜索词</button></div>`).join("")
+    +(d.alt?`<div><b>也可搜</b><span>${d.alt}</span><button data-copy="${d.alt.replace(/"/g,"&quot;")}">复制搜索词</button></div>`:"");
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
+    navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);toast("搜索词已复制")});
+  $("fav").textContent=favs.has(d.id)?"已收藏 ♥":"收藏";
+  $("detailBox").innerHTML=d.sections.map(s=>`<h3>${s.h}</h3><p>${s.b}</p>`).join("");
+  document.querySelectorAll(".card").forEach(c=>c.classList.toggle("cur",c.dataset.id===d.id));
+  history.replaceState(null,"","#"+d.id);
+}
+function randomPick(){
+  const pool=filtered.length?filtered:DATA;
+  let d;do{d=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&cur&&d.id===cur.id);
+  show(d);
+}
+function step(n){
+  const pool=filtered.length?filtered:DATA;
+  let i=pool.findIndex(d=>cur&&d.id===cur.id);i=(i+n+pool.length)%pool.length;show(pool[i]);
+}
+$("figure").onclick=randomPick;
+$("shuffle").onclick=randomPick;
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+$("fav").onclick=()=>{if(!cur)return;
+  favs.has(cur.id)?favs.delete(cur.id):favs.add(cur.id);
+  localStorage.setItem("wardrobe-favs",JSON.stringify([...favs]));show(cur);
+  toast(favs.has(cur.id)?"已收藏":"已取消收藏")};
+$("toggleDetail").onclick=()=>{const d=$("detail");d.hidden=!d.hidden;
+  $("toggleDetail").textContent=d.hidden?"完整解析":"收起解析"};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);
+  if(e.key===" "){e.preventDefault();randomPick()}});
+// 今日推荐：按日期和当前季节定一套
+(function init(){
+  buildFilters();apply();
+  const byHash=DATA.find(d=>"#"+d.id===location.hash);
+  if(byHash){show(byHash);return}
+  const now=new Date(),m=now.getMonth()+1;
+  const season=m>=3&&m<=5?"春":m>=6&&m<=8?"夏":m>=9&&m<=11?"秋":"冬";
+  const pool=DATA.filter(d=>d.season===season||d.season==="春秋");
+  const seed=now.getFullYear()*372+(now.getMonth()+1)*31+now.getDate();
+  show(pool[seed%pool.length]);
+  $("kicker").textContent+=" · 今日推荐";
+})();
+</script>
+</body>
+</html>
