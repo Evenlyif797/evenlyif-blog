@@ -92,6 +92,16 @@ button{font-family:inherit}
 .face.back div{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .face.back b{flex:0 0 40px;color:var(--accent)}
 .face .shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);pointer-events:none}
+#gl{width:min(88vw,520px);height:min(72vh,640px);cursor:grab;touch-action:none}
+#gl:active{cursor:grabbing}
+.vref{position:absolute;left:16px;bottom:86px;width:86px;background:rgba(255,248,234,.92);border-radius:14px;padding:6px;text-align:center}
+.vref .fig{height:128px}
+.vref span{font-size:11px;color:#8a7f72}
+.vinfo{position:absolute;right:16px;bottom:86px;width:min(300px,78vw);max-height:52vh;overflow:auto;background:rgba(255,248,234,.96);color:var(--ink);border-radius:16px;padding:16px 18px;display:none}
+.vinfo.open{display:block}
+.vinfo h3{font-size:16px;margin-bottom:8px}
+.vinfo div{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.vinfo b{flex:0 0 40px;color:var(--accent)}
 .floor{width:min(64vw,300px);height:34px;margin-top:8px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent 70%);border-radius:50%}
 .vhint{margin-top:14px;font-size:13px;color:#c9b896;text-align:center;padding:0 20px}
 .vbtns{display:flex;gap:10px;margin-top:16px}
@@ -145,22 +155,20 @@ button{font-family:inherit}
 <div class="viewer" id="viewer">
   <button class="close" id="vclose">✕</button>
   <div class="vtitle"><h2 id="vtitle"></h2><p id="vstyle"></p></div>
-  <div class="scene" id="scene">
-    <div class="cube" id="cube">
-      <div class="face front"><div class="fig" id="vfig"></div><div class="shine"></div></div>
-      <div class="face back" id="vback"></div>
-    </div>
-  </div>
+  <canvas id="gl"></canvas>
+  <div class="vref"><div class="fig" id="vrefFig"></div><span>原版造型</span></div>
+  <div class="vinfo" id="vinfo"></div>
   <div class="floor"></div>
-  <div class="vhint">拖动旋转 360° · 转到背面看单品清单 · 滚轮/双指缩放 · 双击回正</div>
+  <div class="vhint">拖动 360° 旋转立体小人物 · 滚轮/双指缩放 · 双击回正 · 左下角是原版造型对照</div>
   <div class="vbtns">
     <button id="vauto">自动旋转</button>
-    <button id="vflip">翻到背面</button>
+    <button id="vflip">单品清单</button>
     <button id="vnext">换一套</button>
   </div>
 </div>
 
 <script src="assets/wardrobe-data.js"></script>
+<script src="assets/three.min.js"></script>
 <script>
 const DATA=window.WARDROBE||[];
 const $=id=>document.getElementById(id);
@@ -256,50 +264,161 @@ document.addEventListener("keydown",e=>{
   if($("viewer").classList.contains("open")){if(e.key==="Escape")closeViewer();return}
   if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);
   if(e.key===" "){e.preventDefault();randomPick()}});
-/* ---- 3D 旋转查看 ---- */
-let rotY=-18,rotX=4,scale=1,auto=false,raf=null,vel=0;
+/* ---- 真 3D 立体小人物 ---- */
+const COLORS=[["酒红",0x7a2233],["枣红",0x6e1f2a],["梅红",0xa62b4a],["粉色",0xf2b8c6],["粉",0xf2b8c6],
+["雾蓝",0x8fa8c8],["藏蓝",0x27355e],["深蓝",0x2b4470],["中蓝",0x4a6fa5],["浅蓝",0xa9c6e8],["水洗蓝",0x7d9fc4],["蓝",0x4a6fa5],
+["墨绿",0x24503e],["鼠尾草绿",0x9db08a],["草绿",0x6da544],["绿",0x4e7d4a],
+["奶油",0xf3e5c3],["米白",0xf5efe0],["本白",0xf7f3e8],["象牙",0xf2ead6],["白色",0xfafafa],["白",0xf5f2ea],
+["炭灰",0x4a4a4f],["灰色",0x9a9a9a],["灰",0xa8a29a],["黑色",0x2b2b2e],["黑",0x333336],
+["深咖",0x5a3d2b],["咖色",0x7a5238],["咖啡",0x6b4630],["棕色",0x7c4a2d],["棕",0x8a5a38],["驼色",0xc19a6b],["驼",0xc19a6b],
+["卡其",0xc3b091],["沙色",0xd9c39a],["杏色",0xf0d3ac],["奶黄",0xf6e3a1],["淡黄",0xf2dd9a],["黄",0xe8c84a],
+["橙",0xe07b39],["铁锈",0xb85c38],["红",0xb3402a],["梅紫",0x7a3a5e],["淡紫",0xc9b8e0],["紫",0x7a5ea8],
+["豆沙",0xb98a8a],["香槟",0xe6d3ae],["金色",0xc9a44a],["银色",0xc0c4c8],["银",0xc0c4c8],["靛蓝",0x2e4a7a],["丹宁",0x4a6a96],["牛仔",0x4a6a96]];
+function colorOf(text,fallback){if(!text)return fallback;
+  let best=null,bestAt=1e9;
+  for(const [w,c] of COLORS){const i=text.indexOf(w);if(i>=0&&i<bestAt){bestAt=i;best=c}}
+  return best===null?fallback:best}
+let renderer,scene3,camera,figure3,rotY=0,rotX=0,scale=1,auto=false,raf=null,vel=0,glReady=false;
+function mat(c,rough=.75){return new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.02})}
+function mesh(geo,m,x=0,y=0,z=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;return o}
+function capsule(r,len,m){return mesh(new THREE.CapsuleGeometry(r,len,6,14),m)}
+function buildFigure(d){
+  const g=new THREE.Group();
+  const item=k=>(d.items.find(i=>i.k.includes(k))||{}).v||"";
+  const topTxt=item("上装")||item("外套")||item("披肩");
+  const botTxt=item("裤")||item("裙")||item("下装");
+  const shoeTxt=item("鞋"),accTxt=item("配饰");
+  const isDress=d.type==="连衣裙"||/连衣裙|整裙/.test(botTxt+topTxt);
+  const isSkirt=!isDress&&(d.type.includes("裙")||/半裙|短裙|长裙|中裙/.test(botTxt));
+  const isShorts=/短裤|中裤/.test(botTxt);
+  const longCoat=/大衣|长风衣|长外套|长西装/.test(topTxt);
+  const topC=colorOf(topTxt,0xb3402a),botC=colorOf(botTxt,isDress?topC:0x4a6a96),
+        shoeC=colorOf(shoeTxt,0x5a3d2b),skin=mat(0xf6cfae,.6),hairM=mat(0x3a2a20,.85);
+  // 头与头发
+  const head=mesh(new THREE.SphereGeometry(.42,32,24),skin,0,2.62,0);head.scale.set(.92,1,.95);g.add(head);
+  const hair=mesh(new THREE.SphereGeometry(.45,32,24),hairM,0,2.74,-.06);hair.scale.set(.98,.92,1);g.add(hair);
+  const face=mesh(new THREE.SphereGeometry(.40,32,24),skin,0,2.60,.07);face.scale.set(.88,.96,.9);g.add(face);
+  const hairBack=capsule(.30,.55,hairM);hairBack.position.set(0,2.25,-.30);hairBack.scale.set(1.15,1,.55);g.add(hairBack);
+  [-.15,.15].forEach(x=>{const eye=mesh(new THREE.SphereGeometry(.035,12,10),mat(0x2b2118,.4),x,2.66,.43);g.add(eye);
+    const blush=mesh(new THREE.SphereGeometry(.055,12,10),mat(0xf2a9a0,.9),x*1.7,2.52,.38);blush.scale.set(1,.6,.4);g.add(blush)});
+  const mouth=mesh(new THREE.TorusGeometry(.06,.014,8,20,Math.PI),mat(0xb45a4a,.6),0,2.50,.43);
+  mouth.rotation.z=Math.PI;g.add(mouth);
+  if(/帽/.test(topTxt+accTxt)){const hatC=colorOf(accTxt,topC);
+    g.add(mesh(new THREE.CylinderGeometry(.52,.54,.05,28),mat(hatC),0,2.98,0));
+    g.add(mesh(new THREE.CylinderGeometry(.30,.34,.26,28),mat(hatC),0,3.10,0))}
+  // 躯干（上装）
+  const torsoH=longCoat?1.25:.88;
+  const torso=mesh(new THREE.CylinderGeometry(.34,.46,torsoH,28),mat(isDress?botC:topC),0,2.18-torsoH/2+.44,0);
+  torso.scale.z=.78;g.add(torso);
+  if(/西装|夹克|外套|开衫|风衣|大衣/.test(topTxt)&&!isDress){
+    const inner=mesh(new THREE.CylinderGeometry(.30,.38,torsoH*.92,24),mat(0xf5efe0),0,torso.position.y,.10);
+    inner.scale.set(.62,1,.72);g.add(inner)}
+  if(/围巾|披肩|丝巾/.test(topTxt+accTxt)){
+    const scarf=mesh(new THREE.TorusGeometry(.30,.11,12,28),mat(colorOf(accTxt,0xe6d3ae)),0,2.24,0);
+    scarf.rotation.x=Math.PI/2.15;g.add(scarf)}
+  // 手臂
+  [-1,1].forEach(side=>{
+    const arm=new THREE.Group();arm.position.set(side*.40,2.12,0);arm.rotation.z=side*.16;
+    const sleeve=capsule(.115,.52,mat(isDress?botC:topC));sleeve.position.y=-.36;arm.add(sleeve);
+    const hand=mesh(new THREE.SphereGeometry(.10,16,12),skin,0,-.78,0);arm.add(hand);g.add(arm)});
+  // 下装
+  const waistY=longCoat?1.28:1.42;
+  if(isDress||isSkirt){
+    const long=/长裙|中长|长款/.test(botTxt)||isDress;
+    const skirt=mesh(new THREE.CylinderGeometry(.40,long?.78:.66,long?1.05:.62,32,1,true),mat(botC,.8),0,waistY-(long?.5:.3),0);
+    skirt.material.side=THREE.DoubleSide;skirt.scale.z=.82;g.add(skirt);
+    const belt=mesh(new THREE.TorusGeometry(.40,.045,10,28),mat(colorOf(accTxt,0x5a3d2b)),0,waistY+.02,0);
+    belt.rotation.x=Math.PI/2;belt.scale.set(1,.82,1);g.add(belt);
+    [-.17,.17].forEach(x=>{const leg=capsule(.105,long?.25:.55,skin);leg.position.set(x,long?.42:.62,0);g.add(leg)});
+  }else{
+    [-.19,.19].forEach(x=>{
+      const leg=mesh(new THREE.CylinderGeometry(.165,isShorts?.19:.145,isShorts?.62:1.28,20),mat(botC,.85),x,isShorts?1.12:.78,0);
+      g.add(leg);
+      if(isShorts){const shin=capsule(.10,.5,skin);shin.position.set(x,.48,0);g.add(shin)}});
+    const hips=mesh(new THREE.CylinderGeometry(.44,.46,.34,24),mat(botC,.85),0,1.42,0);hips.scale.z=.78;g.add(hips);
+  }
+  // 鞋
+  [-.19,.19].forEach(x=>{
+    if(/靴/.test(shoeTxt)){g.add(mesh(new THREE.CylinderGeometry(.15,.16,.52,18),mat(shoeC,.6),x,.34,0))}
+    const shoe=mesh(new THREE.SphereGeometry(.16,20,14),mat(shoeC,.45),x,.10,.07);
+    shoe.scale.set(.85,.55,1.55);g.add(shoe);
+    if(/跟/.test(shoeTxt))g.add(mesh(new THREE.CylinderGeometry(.035,.045,.16,10),mat(shoeC,.5),x,.05,-.10))});
+  // 包
+  if(/包/.test(accTxt)){
+    const bagC=colorOf(accTxt,0x7c4a2d);
+    const bag=mesh(new THREE.BoxGeometry(.42,.34,.16),mat(bagC,.55),.62,1.18,.05);bag.rotation.z=-.06;g.add(bag);
+    const handle=mesh(new THREE.TorusGeometry(.17,.025,8,24,Math.PI),mat(bagC,.55),.62,1.36,.05);g.add(handle)}
+  g.position.y=-1.55;
+  return g;
+}
+function initGL(){
+  if(glReady)return;glReady=true;
+  const canvas=$("gl");
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene3=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(36,1,.1,50);camera.position.set(0,.35,7.2);camera.lookAt(0,.15,0);
+  scene3.add(new THREE.HemisphereLight(0xfff2dd,0x5a4632,1.05));
+  const key=new THREE.DirectionalLight(0xffffff,2.0);key.position.set(3.5,5,4);
+  key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene3.add(key);
+  const rim=new THREE.DirectionalLight(0xffd9a8,.9);rim.position.set(-4,3,-4);scene3.add(rim);
+  const ground=mesh(new THREE.CylinderGeometry(1.25,1.35,.12,40),mat(0xe9d3b8,.9),0,-1.62,0);
+  ground.receiveShadow=true;scene3.add(ground);
+  const ring=mesh(new THREE.TorusGeometry(1.28,.025,10,60),mat(0xb3402a,.5),0,-1.55,0);
+  ring.rotation.x=Math.PI/2;scene3.add(ring);
+  figure3=new THREE.Group();scene3.add(figure3);
+  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;
+    renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    camera.aspect=w/h;camera.updateProjectionMatrix()};
+  addEventListener("resize",resize);resize();
+  (function loop(){requestAnimationFrame(loop);
+    if($("viewer").classList.contains("open")){
+      figure3.rotation.y=rotY;figure3.rotation.x=rotX;figure3.scale.setScalar(scale);
+      renderer.render(scene3,camera)}})();
+}
 function fillViewer(){
   $("vtitle").textContent=cur.title;$("vstyle").textContent=cur.style;
-  $("vfig").style.cssText=pos(cur);
-  $("vback").innerHTML=`<h3>${cur.title}</h3><div class="bs">${cur.book} 第 ${cur.num} 套 · ${cur.season}季 · ${cur.type} · ${cur.shoe}</div>`
+  $("vrefFig").style.cssText=pos(cur);
+  $("vinfo").innerHTML=`<h3>${cur.title}</h3>`
     +cur.items.map(i=>`<div><b>${i.k}</b><span>${i.v}</span></div>`).join("")
-    +(cur.alt?`<div><b>也可搜</b><span>${cur.alt}</span></div>`:"")
-    +`<p style="margin-top:14px;font-size:13px;color:#8a7f72">点「换一套」继续逛，拖动转回正面看人物。</p>`;
+    +(cur.alt?`<div><b>也可搜</b><span>${cur.alt}</span></div>`:"");
+  if(glReady){figure3.clear();figure3.add(buildFigure(cur))}
 }
-function renderCube(){$("cube").style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`}
-function openViewer(){if(!cur)return;fillViewer();$("viewer").classList.add("open");
-  document.body.style.overflow="hidden";rotY=-18;rotX=4;scale=1;renderCube();
-  let t=0;const intro=()=>{t+=1;rotY=-18+Math.sin(t/16)*22;renderCube();
-    if(t<52&&!dragging)raf=requestAnimationFrame(intro);else{rotY=0;renderCube()}};
+function openViewer(){if(!cur)return;initGL();fillViewer();
+  $("viewer").classList.add("open");document.body.style.overflow="hidden";
+  rotY=-.7;rotX=0;scale=1;vel=0;
+  const t0=performance.now();
+  const intro=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);
+    if(!dragging)rotY=-.7+.7*e;if(k<1&&!dragging)raf=requestAnimationFrame(intro)};
   cancelAnimationFrame(raf);raf=requestAnimationFrame(intro)}
 function closeViewer(){$("viewer").classList.remove("open");document.body.style.overflow="";
   auto=false;$("vauto").textContent="自动旋转";cancelAnimationFrame(raf)}
 $("vclose").onclick=closeViewer;
-$("vflip").onclick=()=>{const target=Math.round(rotY/180)*180+180;animateTo(target)};
-$("vnext").onclick=()=>{randomPick();rotY=0;renderCube()};
+$("vflip").onclick=()=>$("vinfo").classList.toggle("open");
+$("vnext").onclick=()=>{randomPick()};
 $("vauto").onclick=()=>{auto=!auto;$("vauto").textContent=auto?"停止旋转":"自动旋转";
-  if(auto){const spin=()=>{if(!auto)return;rotY+=0.7;renderCube();raf=requestAnimationFrame(spin)};spin()}};
-function animateTo(target){const from=rotY,t0=performance.now();
-  const go=t=>{const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3);rotY=from+(target-from)*e;renderCube();
-    if(k<1)raf=requestAnimationFrame(go)};cancelAnimationFrame(raf);raf=requestAnimationFrame(go)}
+  if(auto){const spin=()=>{if(!auto)return;rotY+=.012;raf=requestAnimationFrame(spin)};spin()}};
 let dragging=false,lastX=0,lastY=0,pinchD=0;
-const scene=$("scene");
-scene.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;vel=0;
-  auto=false;$("vauto").textContent="自动旋转";cancelAnimationFrame(raf);scene.setPointerCapture(e.pointerId)});
-scene.addEventListener("pointermove",e=>{if(!dragging)return;
+const gl=$("gl");
+gl.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;vel=0;
+  auto=false;$("vauto").textContent="自动旋转";cancelAnimationFrame(raf);gl.setPointerCapture(e.pointerId)});
+gl.addEventListener("pointermove",e=>{if(!dragging)return;
   const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
-  rotY+=dx*0.45;rotX=Math.max(-22,Math.min(22,rotX-dy*0.25));vel=dx*0.45;renderCube()});
-scene.addEventListener("pointerup",()=>{dragging=false;
-  const glide=()=>{if(Math.abs(vel)<0.05||dragging)return;rotY+=vel;vel*=0.94;renderCube();raf=requestAnimationFrame(glide)};
+  rotY+=dx*.012;rotX=Math.max(-.35,Math.min(.35,rotX+dy*.004));vel=dx*.012});
+gl.addEventListener("pointerup",()=>{dragging=false;
+  const glide=()=>{if(Math.abs(vel)<.0006||dragging)return;rotY+=vel;vel*=.94;raf=requestAnimationFrame(glide)};
   glide()});
-scene.addEventListener("wheel",e=>{e.preventDefault();
-  scale=Math.max(.65,Math.min(1.7,scale*(e.deltaY<0?1.07:0.93)));renderCube()},{passive:false});
-scene.addEventListener("touchmove",e=>{
+gl.addEventListener("wheel",e=>{e.preventDefault();
+  scale=Math.max(.65,Math.min(1.8,scale*(e.deltaY<0?1.07:.93)))},{passive:false});
+gl.addEventListener("touchmove",e=>{
   if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
     e.touches[0].clientY-e.touches[1].clientY);
-    if(pinchD)scale=Math.max(.65,Math.min(1.7,scale*d/pinchD));pinchD=d;renderCube();e.preventDefault()}},{passive:false});
-scene.addEventListener("touchend",()=>pinchD=0);
-scene.ondblclick=()=>{rotX=4;scale=1;animateTo(Math.round(rotY/360)*360)};
+    if(pinchD)scale=Math.max(.65,Math.min(1.8,scale*d/pinchD));pinchD=d;e.preventDefault()}},{passive:false});
+gl.addEventListener("touchend",()=>pinchD=0);
+gl.ondblclick=()=>{rotX=0;scale=1;const target=Math.round(rotY/(Math.PI*2))*Math.PI*2;
+  const from=rotY,t0=performance.now();
+  const go=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);rotY=from+(target-from)*e;
+    if(k<1)raf=requestAnimationFrame(go)};cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};
 (function init(){
   apply();
   const byHash=DATA.find(d=>"#"+d.id===location.hash);
